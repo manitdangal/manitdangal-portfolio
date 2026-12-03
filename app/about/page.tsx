@@ -18,7 +18,7 @@ const link =
 
 export default function About() {
   return (
-    <div data-fixed-station="about" className="bg-void/70 backdrop-blur-md">
+    <div data-fixed-station="about" className="bg-void/90">
       <div className="mx-auto max-w-3xl px-5 pb-28 pt-32 sm:px-8">
         <JsonLd data={personJsonLd()} />
         <JsonLd

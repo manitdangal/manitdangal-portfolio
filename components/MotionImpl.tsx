@@ -45,6 +45,29 @@ function splitWords(el: HTMLElement) {
   });
 }
 
+const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/+<>#";
+
+/**
+ * Decodes a monospace label: characters resolve left to right out of random
+ * glyphs. Monospace means the width never changes, so nothing shifts.
+ */
+function scramble(el: HTMLElement, duration = 800) {
+  if (el.children.length) return;
+  const text = el.dataset.text ?? el.textContent ?? "";
+  el.dataset.text = text;
+  const start = performance.now();
+  const tick = (now: number) => {
+    const p = Math.min(1, (now - start) / duration);
+    const shown = Math.floor(p * text.length);
+    let out = text.slice(0, shown);
+    for (let i = shown; i < text.length; i++) out += text[i] === " " ? " " : GLYPHS[(Math.random() * GLYPHS.length) | 0];
+    el.textContent = out;
+    if (p < 1) requestAnimationFrame(tick);
+    else el.textContent = text;
+  };
+  requestAnimationFrame(tick);
+}
+
 /**
  * All page-level motion in one place: smooth scrolling, scroll reveals,
  * magnetic buttons, the cursor, and the scroll → camera-station mapping.
@@ -94,6 +117,14 @@ export default function MotionImpl() {
         const target = e.target as Element | null;
         const interactive = target?.closest?.("a, button");
         gsap.to(r, { scale: interactive ? 1.9 : 1, duration: 0.3, overwrite: "auto" });
+
+        // Cards: a soft light follows the cursor across the surface.
+        const card = target?.closest?.<HTMLElement>(".card");
+        if (card) {
+          const c = card.getBoundingClientRect();
+          card.style.setProperty("--mx", `${e.clientX - c.left}px`);
+          card.style.setProperty("--my", `${e.clientY - c.top}px`);
+        }
 
         const btn = target?.closest?.<HTMLElement>(".btn") ?? null;
         if (magnet && magnet !== btn) {
@@ -172,6 +203,7 @@ export default function MotionImpl() {
     let io: IntersectionObserver | undefined;
     let cancelled = false;
     const timers: number[] = [];
+    let offHero: (() => void) | undefined;
 
     if (!reduced) {
       if (!window.location.hash) lenisRef.current?.scrollTo(0, { immediate: true });
@@ -189,14 +221,27 @@ export default function MotionImpl() {
         () => heads.forEach(splitWords),
         // 2. read once, then write: park everything below the fold
         () => {
-          const fold = window.innerHeight * 0.85;
+          // Only content fully below the screen. Hiding something the visitor
+          // can already see, then fading it back, reads as a flicker.
+          const fold = window.innerHeight + 8;
           const waiting = [...heads, ...blocks].filter((el) => el.getBoundingClientRect().top >= fold);
+          // Document order, so "everything above" is a simple index check.
+          waiting.sort((x, y) => (x.compareDocumentPosition(y) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
           io = new IntersectionObserver(
             (entries) => {
               entries.forEach((e) => {
                 if (!e.isIntersecting) return;
                 const el = e.target as HTMLElement;
                 io?.unobserve(el);
+                // Anything still parked above this block was skipped by a jump
+                // (End key, fast fling): show it as-is, it is off screen anyway.
+                for (const above of waiting) {
+                  if (above === el) break;
+                  if (above.classList.contains("is-waiting")) {
+                    above.classList.remove("is-waiting");
+                    io?.unobserve(above);
+                  }
+                }
                 // Un-park first: otherwise GSAP reads the parked CSS transform
                 // as a base offset and the content finishes out of place.
                 el.classList.remove("is-waiting");
@@ -207,6 +252,7 @@ export default function MotionImpl() {
                     { yPercent: 0, y: 0, rotate: 0, duration: 1.1, stagger: 0.07, ease: "power4.out" },
                   );
                 } else {
+                  kidsOf(el).forEach((k) => k.classList.contains("kicker") && scramble(k as HTMLElement));
                   gsap.fromTo(
                     kidsOf(el),
                     { opacity: 0, y: 44 },
@@ -215,7 +261,9 @@ export default function MotionImpl() {
                 }
               });
             },
-            { rootMargin: "0px 0px -16% 0px" },
+            // The large top margin is a safety net: a fast fling that jumps past
+            // a block between two frames still counts as "seen" and reveals it.
+            { rootMargin: "300% 0px -16% 0px" },
           );
           waiting.forEach((el) => {
             el.classList.add("is-waiting");
@@ -234,6 +282,48 @@ export default function MotionImpl() {
             });
           });
         },
+        // 4. hero: give the name block depth
+        () => {
+          const hero = document.querySelector<HTMLElement>('[data-station="hero"]');
+          if (!hero) return;
+          // (The hero label is not decoded: it is the page's main paint on
+          // phones, and rewriting it would push that measurement back.)
+          if (!window.matchMedia("(pointer: fine)").matches) return;
+          const name = hero.querySelector<HTMLElement>("h1");
+          const rest = hero.querySelector<HTMLElement>("h1 + div");
+          if (!name) return;
+          // Set up on the first mouse move, not at load: a 3D transform on the
+          // big animated name is costly to paint and should not slow the start.
+          let ry: gsap.QuickToFunc, rx: gsap.QuickToFunc, nx: gsap.QuickToFunc;
+          let tx: gsap.QuickToFunc | null = null;
+          let ty: gsap.QuickToFunc | null = null;
+          let ready = false;
+          const onMove = (e: PointerEvent) => {
+            if (!ready) {
+              ready = true;
+              gsap.set(name, { transformPerspective: 900, transformOrigin: "30% 50%" });
+              ry = gsap.quickTo(name, "rotateY", { duration: 0.9, ease: "power3" });
+              rx = gsap.quickTo(name, "rotateX", { duration: 0.9, ease: "power3" });
+              nx = gsap.quickTo(name, "x", { duration: 0.9, ease: "power3" });
+              if (rest) {
+                tx = gsap.quickTo(rest, "x", { duration: 1.1, ease: "power3" });
+                ty = gsap.quickTo(rest, "y", { duration: 1.1, ease: "power3" });
+              }
+            }
+            const px = (e.clientX / window.innerWidth) * 2 - 1;
+            const py = (e.clientY / window.innerHeight) * 2 - 1;
+            ry(px * 9);
+            rx(-py * 6);
+            nx(px * 14);
+            tx?.(px * 6);
+            ty?.(py * 4);
+          };
+          window.addEventListener("pointermove", onMove, { passive: true });
+          offHero = () => {
+            window.removeEventListener("pointermove", onMove);
+            gsap.set([name, rest].filter(Boolean), { clearProps: "transform" });
+          };
+        },
       ];
       const run = (n: number) => {
         if (cancelled || n >= steps.length) return;
@@ -246,6 +336,7 @@ export default function MotionImpl() {
     return () => {
       cancelled = true;
       timers.forEach(clearTimeout);
+      offHero?.();
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
       io?.disconnect();

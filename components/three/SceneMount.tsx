@@ -76,7 +76,7 @@ export function SceneMount() {
     <>
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-0 transition-opacity duration-[1400ms] ease-out"
+        className="pointer-events-none fixed inset-x-0 top-0 z-0 h-lvh transition-opacity duration-[1400ms] ease-out"
         style={{ opacity: ready ? 1 : 0 }}
       >
         <Experience tier={tier} onReady={onReady} />

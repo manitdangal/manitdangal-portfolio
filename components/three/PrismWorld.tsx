@@ -11,6 +11,7 @@ const SOURCE = new THREE.Vector3(-22, -3.1, 0);
 
 const spectrumFrag = /* glsl */ `
   uniform float uTime;
+  uniform float uPulse;
   varying vec2 vUv;
   vec3 spectrum(float v) {
     vec3 r = vec3(1.0, 0.2, 0.36), o = vec3(1.0, 0.6, 0.04), y = vec3(1.0, 0.84, 0.04);
@@ -28,7 +29,7 @@ const spectrumFrag = /* glsl */ `
     float a = smoothstep(0.0, 0.015, u) * pow(1.0 - u, 1.3);
     a *= smoothstep(0.0, 0.08, v) * smoothstep(1.0, 0.92, v);
     float shimmer = 0.82 + 0.18 * sin(u * 46.0 - uTime * 2.6 + v * 7.0);
-    gl_FragColor = vec4(spectrum(v) * 2.4 * shimmer, a);
+    gl_FragColor = vec4(spectrum(v) * 2.4 * shimmer * (1.0 + uPulse * 0.45), a);
   }
 `;
 const basicVert = /* glsl */ `
@@ -41,6 +42,20 @@ const basicVert = /* glsl */ `
 
 export function PrismWorld({ tier }: { tier: Tier }) {
   const prism = useRef<THREE.Group>(null!);
+  const glass = useRef<THREE.Material | null>(null);
+  const pulse = useRef<THREE.Mesh>(null!);
+  const pulseMat = useMemo(
+    () =>
+      new THREE.MeshBasicMaterial({
+        color: new THREE.Color(1.7, 1.7, 1.9),
+        transparent: true,
+        opacity: 0,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        toneMapped: false,
+      }),
+    [],
+  );
   const fan = useRef<THREE.Group>(null!);
   const beam = useRef<THREE.Group>(null!);
 
@@ -58,7 +73,7 @@ export function PrismWorld({ tier }: { tier: Tier }) {
   const fanMat = useMemo(
     () =>
       new THREE.ShaderMaterial({
-        uniforms: { uTime: { value: 0 } },
+        uniforms: { uTime: { value: 0 }, uPulse: { value: 0 } },
         vertexShader: basicVert,
         fragmentShader: spectrumFrag,
         transparent: true,
@@ -136,7 +151,32 @@ export function PrismWorld({ tier }: { tier: Tier }) {
     fan.current.rotation.z += (-0.16 + py * 0.1 - px * 0.05 - fan.current.rotation.z) * k;
     beam.current.rotation.z += (beamAngle - py * 0.04 - beam.current.rotation.z) * k;
     fanMat.uniforms.uTime.value = t;
+
+    // A packet of light travels down the beam; the rainbow swells as it lands.
+    const phase = (t * 0.28) % 1;
+    pulse.current.position.x = -beamLen + phase * beamLen;
+    pulseMat.opacity = Math.sin(phase * Math.PI) ** 0.6 * 0.85;
+    const d = Math.min(phase, 1 - phase);
+    fanMat.uniforms.uPulse.value = Math.exp(-((d / 0.08) ** 2));
   });
+
+  // The glass re-renders the whole scene for its refraction every frame. It
+  // only skips that when its own material is hidden, so hide it whenever its
+  // world is hidden. Priority -1 runs this before the glass's own frame hook.
+  useFrame(() => {
+    const m = glass.current;
+    if (!m) return;
+    let o: THREE.Object3D | null = prism.current;
+    let shown = true;
+    while (o) {
+      if (!o.visible) {
+        shown = false;
+        break;
+      }
+      o = o.parent;
+    }
+    m.visible = shown;
+  }, -1);
 
   return (
     <group>
@@ -167,6 +207,9 @@ export function PrismWorld({ tier }: { tier: Tier }) {
         <mesh position={[-beamLen / 2, 0, 0]} material={halo}>
           <planeGeometry args={[beamLen, 0.14]} />
         </mesh>
+        <mesh ref={pulse} material={pulseMat}>
+          <boxGeometry args={[1.6, 0.05, 0.05]} />
+        </mesh>
       </group>
 
       {/* Outgoing spectrum */}
@@ -188,6 +231,9 @@ export function PrismWorld({ tier }: { tier: Tier }) {
           <cylinderGeometry args={[1.7, 1.7, 1.5, 3, 1]} />
           {tier === "high" ? (
             <MeshTransmissionMaterial
+              ref={(m: unknown) => {
+                glass.current = m as THREE.Material | null;
+              }}
               samples={10}
               resolution={512}
               transmission={1}

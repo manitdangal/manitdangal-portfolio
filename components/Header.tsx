@@ -3,7 +3,7 @@ import { nav, site } from "@/data/site";
 
 export function Header() {
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-line bg-void/70 backdrop-blur-md">
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-line bg-void/90">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
         <Link
           href="/"
@@ -21,8 +21,8 @@ export function Header() {
                 key={item.href}
                 className={item.label === "Clips" || item.label === "Skills" ? "hidden sm:block" : ""}
               >
-                <Link href={item.href} className="transition-colors hover:text-ink">
-                  {item.label}
+                <Link href={item.href} className="roll inline-flex py-2 transition-colors hover:text-ink" data-text={item.label}>
+                  <span>{item.label}</span>
                 </Link>
               </li>
             ))}

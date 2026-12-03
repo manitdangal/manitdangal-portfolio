@@ -133,7 +133,7 @@ export default async function ProjectPage({
         </div>
       </header>
 
-      <div className="border-t border-line bg-void/85 backdrop-blur-xl">
+      <div className="border-t border-line bg-void/95">
         <div className="prose-project reveal-none mx-auto max-w-4xl px-5 pb-24 sm:px-8">
           {p.sections.slice(0, 2).map((s) => (
             <section key={s.heading}>
