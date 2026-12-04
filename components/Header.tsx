@@ -19,7 +19,7 @@ export function Header() {
             {nav.map((item) => (
               <li
                 key={item.href}
-                className={item.label === "Clips" || item.label === "Skills" ? "hidden sm:block" : ""}
+                className={["Clips", "Skills", "Contact"].includes(item.label) ? "hidden sm:block" : ""}
               >
                 <Link href={item.href} className="roll inline-flex py-2 transition-colors hover:text-ink" data-text={item.label}>
                   <span>{item.label}</span>

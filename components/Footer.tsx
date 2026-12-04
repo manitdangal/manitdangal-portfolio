@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { site, socials } from "@/data/site";
 import { projects } from "@/data/projects";
+import { tools } from "@/data/tools";
 
 export function Footer() {
   return (
@@ -21,6 +22,16 @@ export function Footer() {
               <li key={p.slug}>
                 <Link href={`/projects/${p.slug}`} className="hover:text-ink">
                   {p.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <p className="kicker mt-8">Free tools</p>
+          <ul className="mt-4 space-y-2 text-sm text-mute">
+            {tools.map((t) => (
+              <li key={t.slug}>
+                <Link href={`/tools/${t.slug}`} className="hover:text-ink">
+                  {t.name}
                 </Link>
               </li>
             ))}

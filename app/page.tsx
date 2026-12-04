@@ -8,6 +8,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { PrismScene } from "@/components/PrismScene";
 import { clipping, formatViews } from "@/data/clipping";
 import { projects } from "@/data/projects";
+import { downloadPath, tools } from "@/data/tools";
 import { site, skillGroups, socials } from "@/data/site";
 import { personJsonLd, websiteJsonLd } from "@/lib/seo";
 
@@ -292,6 +293,44 @@ export default function Home() {
               </p>
             )}
           </div>
+        </div>
+      </section>
+
+      {/* ---------- Free tools ---------- */}
+      <section id="tools" aria-labelledby="tools-title" className="py-24">
+        <div className={wrap}>
+          <div className="over-scene reveal max-w-3xl">
+            <p className="kicker">Free tools</p>
+            <h2 id="tools-title" data-split className={h2}>
+              Apps I build and give away.
+            </h2>
+          </div>
+          <ul className="mt-12 grid gap-5 md:grid-cols-2">
+            {tools.map((t) => (
+              <li key={t.slug} className="reveal" style={css({ "--accent": t.accent })}>
+                <article className="card h-full p-6 sm:p-7">
+                  <div className="flex items-center gap-4">
+                    <Image src={t.icon} alt="" width={52} height={52} className="h-13 w-13 rounded-2xl" />
+                    <h3 className="font-display text-2xl font-semibold tracking-tight">{t.name}</h3>
+                  </div>
+                  <p className="mt-4 leading-relaxed text-ink/85">{t.tagline}</p>
+                  <div className="mt-6 flex flex-wrap gap-3">
+                    <a href={downloadPath(t)} className="btn btn-primary">
+                      Download for {t.platform.split(" ")[0]}
+                    </a>
+                    <Link href={`/tools/${t.slug}`} className="btn">
+                      Details
+                    </Link>
+                  </div>
+                </article>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-8">
+            <Link href="/tools" className="btn">
+              All tools
+            </Link>
+          </p>
         </div>
       </section>
 

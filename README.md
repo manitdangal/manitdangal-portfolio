@@ -116,6 +116,21 @@ Anything left empty is simply not rendered; the site never shows placeholder num
 That is all. The homepage section, the detail page, its Open Graph image, its JSON-LD
 and its sitemap entry are generated from the data.
 
+## Free tools (/tools)
+
+`/tools` is a link page for your bio: every tool with a download button, plus
+your website and socials. Each tool also has its own page at `/tools/<slug>`.
+
+Download links always serve the newest GitHub release:
+`/tools/<slug>/download` (add `?format=zip` for the zip where there is one).
+Publish a new release on GitHub and the link serves it immediately; the
+version shown on the cards updates within an hour.
+
+To add a tool, copy an entry in `data/tools.ts`, set `repo`, and describe the
+release files in `assets`. Write `{version}` where the file name contains the
+version, e.g. `PTE-Master-Setup-{version}.exe`. Put a square icon (256 or 512
+px PNG) in `public/images/tools/`.
+
 ## Contact form (optional)
 
 1. Create a free access key at https://web3forms.com (it is tied to your email).
