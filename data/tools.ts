@@ -38,15 +38,22 @@ export type Tool = {
   installNote?: string;
   disclaimer?: string;
   keywords: string[];
+  /** Short selling points shown as chips under the title. */
+  highlights: string[];
+  /** Three steps for the "How it works" strip. */
+  steps: { title: string; body: string }[];
+  /** Optional feature spotlight with a phone mock-up. */
+  spotlight?: { kicker: string; title: string; body: string; points: string[]; screenTitle: string; screenMeta: string };
 };
 
 export const tools: Tool[] = [
   {
     slug: "spotify-playlist-downloader",
     name: "Spotify Playlist Downloader",
-    tagline: "Download public Spotify and YouTube playlists as tagged MP3 or M4A, and send them to your phone.",
+    tagline:
+      "Download public Spotify and YouTube playlists as tagged MP3 or M4A, and send them straight to your iPhone’s Music app (Apple Music), no iTunes needed.",
     description:
-      "Free Windows app by Manit Dangal: download public Spotify and YouTube playlists as tagged MP3 or M4A files and send them to your iPhone or Android phone.",
+      "Free Windows app by Manit Dangal: download Spotify and YouTube playlists as tagged MP3 or M4A and send them straight to your iPhone’s Music app, no iTunes.",
     repo: "manitdangal/spotify-playlist-downloader",
     icon: "/images/tools/spotify-playlist-downloader.png",
     accent: "#1ed760",
@@ -66,7 +73,7 @@ export const tools: Tool[] = [
       "Works with YouTube and YouTube Music playlists, albums and videos too.",
       "Saves tagged MP3 or M4A files with title, artist, album, year, track number and cover art, plus an .m3u8 playlist.",
       "Skips songs you already have, so pressing Download all again only fetches what is missing.",
-      "Sends music to your phone over USB: into the iPhone's own Music app without iTunes, or the Android Music folder.",
+      "Sends songs straight into the Music app on your iPhone (Apple Music) as a playlist you can play offline, with no iTunes. Android works too.",
       "Updates itself: it checks for a new version when it starts.",
     ],
     requirements: [
@@ -76,8 +83,33 @@ export const tools: Tool[] = [
     ],
     installNote:
       "The installer isn't code-signed yet, so Windows may say “Windows protected your PC”. Click More info, then Run anyway.",
-    disclaimer: "Not affiliated with Spotify or YouTube. Download only music you have the right to.",
-    keywords: ["Spotify playlist downloader", "Spotify to MP3", "YouTube playlist to MP3", "send music to iPhone without iTunes"],
+    disclaimer: "Not affiliated with Spotify, YouTube or Apple. Download only music you have the right to.",
+    keywords: [
+      "Spotify playlist downloader",
+      "Spotify to MP3",
+      "YouTube playlist to MP3",
+      "send music to iPhone Music app without iTunes",
+      "Spotify playlist to Apple Music",
+    ],
+    highlights: ["Free", "No Spotify account", "Straight to iPhone Music", "No iTunes", "Updates itself"],
+    steps: [
+      { title: "Paste a link", body: "Any public Spotify or YouTube playlist, album or track." },
+      { title: "It does the rest", body: "Each song is found, downloaded and tagged with title, artist, album and cover art." },
+      { title: "Play it on your phone", body: "Plug in your iPhone and the playlist lands in its Music app, ready offline." },
+    ],
+    spotlight: {
+      kicker: "iPhone",
+      title: "Straight into your iPhone’s Music app.",
+      body: "Plug your iPhone in with a USB cable and your playlist appears in the Music app (Apple Music) with the same name, cover art and all. No iTunes, no cloud, no subscription.",
+      points: [
+        "Plays offline, like music you synced yourself",
+        "Songs already on the phone are skipped",
+        "Tick “Send to phone after download” and it happens on its own",
+        "On Android, songs go into the phone’s Music folder",
+      ],
+      screenTitle: "Road Trip Mix",
+      screenMeta: "24 songs · Downloaded",
+    },
   },
   {
     slug: "pte-master",
@@ -108,6 +140,12 @@ export const tools: Tool[] = [
       "If Windows says “Windows protected your PC”, click More info, then Run anyway. Installing a new version over the old one keeps your progress.",
     disclaimer: "Scores are practice estimates, not official scores. Not affiliated with Pearson.",
     keywords: ["PTE practice app", "PTE Academic offline practice", "PTE pronunciation score", "free PTE mock test"],
+    highlights: ["Free", "Works offline", "All 22 question types", "Word-by-word scores", "1,250+ questions"],
+    steps: [
+      { title: "Install it", body: "Run the installer. No admin rights, Python or account needed." },
+      { title: "One-time setup", body: "It checks your PC and downloads the speech and AI models that suit it (3–8 GB)." },
+      { title: "Practise offline", body: "Real exam timing, instant pronunciation scores and an AI examiner, all on your PC." },
+    ],
   },
 ];
 
